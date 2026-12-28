@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0E2321">
+<title>Household</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E2321'/%3E%3Cpath d='M7 16l9-8 9 8v9H7z' fill='%23F0B65A'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#F5F1E8;color:#0E2321;font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main{min-height:100%;display:grid;place-items:center;padding:24px}
+section{background:#FFFDF8;border:1px solid #DCD5C5;border-radius:10px;padding:32px;width:100%;max-width:380px}
+h1{font-size:24px;margin:0 0 6px}p{margin:0 0 20px;color:#4C5F5C}
+#btn{min-height:44px}#msg{margin:18px 0 0;color:#A3271F}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#F5F1E8}
+</style>
+</head>
+<body>
+<main id="in"><section>
+<h1>Household</h1>
+<p id="say">This page is private. Sign in to open it.</p>
+<div id="btn"></div>
+<p id="msg" role="alert" hidden></p>
+</section></main>
+<script>
+// Google confirms who you are and signs a note saying so. The app checks that note with Google before showing anything.
+var CLIENT = '52393623431-0mk032nup7qu1qhceumpdr7lb5mde6h1.apps.googleusercontent.com';
+var APP = 'https://script.google.com/macros/s/AKfycbxtmLxGv5zL1dnu0q_3k1bi6j8pkpz6-cCivTHb6VAFtQY4NmLJ1mz14EzAlIxtRs-d/exec';
+var $ = function (id) { return document.getElementById(id); };
+function say(t) { $('msg').textContent = t; $('msg').hidden = !t; }
+function left(note) { // seconds the note has to run
+  try { return JSON.parse(atob(note.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp - Date.now() / 1000; } catch (e) { return 0; }
+}
+function open_(note) {
+  try { sessionStorage.setItem('note', note); } catch (e) {} // so a refresh within the hour does not ask again; gone when the tab closes
+  var f = document.createElement('iframe'); f.title = 'Household'; f.src = APP + '?t=' + encodeURIComponent(note);
+  document.body.appendChild(f); $('in').hidden = true;
+}
+function ready() {
+  google.accounts.id.initialize({ client_id: CLIENT, callback: function (r) { open_(r.credential); }, auto_select: true, use_fedcm_for_prompt: true });
+  google.accounts.id.renderButton($('btn'), { theme: 'filled_black', size: 'large', text: 'signin_with', width: 280 });
+  google.accounts.id.prompt();
+}
+var kept = ''; try { kept = sessionStorage.getItem('note') || ''; } catch (e) {}
+if (kept && left(kept) > 60) open_(kept);
+else {
+  var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = ready;
+  s.onerror = function () { say('Google sign-in did not load. Check your connection, then refresh.'); };
+  document.head.appendChild(s);
+}
+</script>
+</body>
+</html>
